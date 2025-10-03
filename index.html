@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator-CASIO</title>
+  <link rel="icon" type="image/png" href="icons/calculator_icon_512.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ff7b00;
+      --primary-dark: #e56a00;
+      --dark-bg: #121212;
+      --dark-card: #1a1a1a;
+      --dark-panel: #2a2a2a;
+      --dark-text: #f0f0f0;
+      --dark-border: #333;
+      --error: #ff5252;
+      --button-bg: #333;
+      --button-hover: #444;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--dark-bg);
+      color: var(--dark-text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      direction: rtl;
+    }
+
+    .calculator {
+      background-color: var(--dark-card);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      width: 100%;
+      max-width: 400px;
+      overflow: hidden;
+      border: 1px solid var(--dark-border);
+    }
+
+    .brand {
+      background-color: var(--primary);
+      color: white;
+      padding: 8px 15px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-align: center;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .display {
+      padding: 15px;
+      text-align: left;
+      direction: ltr;
+      border-bottom: 1px solid var(--dark-border);
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background-color: var(--dark-panel);
+    }
+
+    .previous-operand {
+      font-size: 1.2rem;
+      color: #aaa;
+      margin-bottom: 5px;
+      min-height: 24px;
+      word-break: break-all;
+    }
+
+    .current-operand {
+      font-size: 2.2rem;
+      font-weight: 500;
+      word-break: break-all;
+      text-align: right;
+    }
+
+    .error {
+      color: var(--error);
+      font-size: 1rem;
+      margin-top: 5px;
+      min-height: 20px;
+      text-align: center;
+    }
+
+    .mode-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      padding: 5px;
+      background-color: var(--dark-panel);
+      border-bottom: 1px solid var(--dark-border);
+    }
+
+    .indicator {
+      font-size: 0.8rem;
+      padding: 2px 8px;
+      border-radius: 3px;
+      background-color: var(--dark-bg);
+    }
+
+    .active {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .buttons-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 1px;
+      background-color: var(--dark-border);
+      padding: 1px;
+    }
+
+    button {
+      border: none;
+      background-color: var(--button-bg);
+      color: var(--dark-text);
+      font-size: 1rem;
+      padding: 12px 5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      outline: none;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 50px;
+    }
+
+    button:hover {
+      background-color: var(--button-hover);
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .number {
+      background-color: #333;
+    }
+
+    .operation {
+      background-color: #444;
+      color: var(--primary);
+    }
+
+    .scientific {
+      background-color: #2a2a2a;
+      color: #4CAF50;
+      font-size: 0.9rem;
+    }
+
+    .equals {
+      background-color: var(--primary);
+      color: white;
+      grid-column: span 2;
+    }
+
+    .equals:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .clear,
+    .delete {
+      background-color: #2a2a2a;
+      color: var(--error);
+    }
+
+    .memory {
+      background-color: #2a2a2a;
+      color: #2196F3;
+    }
+
+    .shift {
+      background-color: #2a2a2a;
+      color: #FF9800;
+    }
+
+    /* تصميم متجاوب للهواتف */
+    @media (max-width: 480px) {
+      .calculator {
+        max-width: 100%;
+        border-radius: 10px;
+      }
+
+      .display {
+        padding: 12px;
+        min-height: 100px;
+      }
+
+      .current-operand {
+        font-size: 1.8rem;
+      }
+
+      .previous-operand {
+        font-size: 1rem;
+      }
+
+      button {
+        padding: 10px 2px;
+        font-size: 0.9rem;
+        min-height: 45px;
+      }
+
+      .buttons-grid {
+        grid-template-columns: repeat(8, 1fr);
+      }
+    }
+
+    /* تصميم للأجهزة الأصغر */
+    @media (max-width: 350px) {
+      .display {
+        padding: 10px;
+        min-height: 80px;
+      }
+
+      .current-operand {
+        font-size: 1.5rem;
+      }
+
+      .previous-operand {
+        font-size: 0.9rem;
+      }
+
+      button {
+        padding: 8px 1px;
+        font-size: 0.8rem;
+        min-height: 40px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="calculator">
+    <div class="brand">
+      <span>CASIO</span>
+      <span>fx-991EX</span>
+    </div>
+    <div class="display">
+      <div class="previous-operand"></div>
+      <div class="current-operand">0</div>
+      <div class="error"></div>
+    </div>
+    <div class="mode-indicator">
+      <div class="indicator" id="deg-mode">DEG</div>
+      <div class="indicator" id="sci-mode">SCI</div>
+      <div class="indicator" id="shift-mode">SHIFT</div>
+    </div>
+    <div class="buttons-grid">
+      <!-- الصف الأول -->
+      <button class="shift" data-operation="shift">SHIFT</button>
+      <button class="shift" data-operation="alpha">ALPHA</button>
+      <button class="scientific" data-operation="x-sq">x²</button>
+      <button class="scientific" data-operation="x-cube">x³</button>
+      <button class="scientific" data-operation="x-pow">x^y</button>
+      <button class="scientific" data-operation="e-pow">e^x</button>
+      <button class="scientific" data-operation="10-pow">10^x</button>
+      <button class="clear" data-operation="ac">AC</button>
+
+      <!-- الصف الثاني -->
+      <button class="scientific" data-operation="sin">sin</button>
+      <button class="scientific" data-operation="cos">cos</button>
+      <button class="scientific" data-operation="tan">tan</button>
+      <button class="scientific" data-operation="log">log</button>
+      <button class="scientific" data-operation="ln">ln</button>
+      <button class="scientific" data-operation="frac">&#x215F;</button>
+      <button class="scientific" data-operation="sqrt">√</button>
+      <button class="scientific" data-operation="cbrt">∛</button>
+
+      <!-- الصف الثالث -->
+      <button class="scientific" data-operation="sinh">sinh</button>
+      <button class="scientific" data-operation="cosh">cosh</button>
+      <button class="scientific" data-operation="tanh">tanh</button>
+      <button class="scientific" data-operation="abs">|x|</button>
+      <button class="scientific" data-operation="exp">EXP</button>
+      <button class="scientific" data-operation="mod">MOD</button>
+      <button class="scientific" data-operation="rnd">RND</button>
+      <button class="delete" data-operation="del">DEL</button>
+
+      <!-- الصف الرابع -->
+      <button class="scientific" data-operation="pi">π</button>
+      <button class="scientific" data-operation="e">e</button>
+      <button class="scientific" data-operation="fact">x!</button>
+      <button class="scientific" data-operation="percent">%</button>
+      <button class="memory" data-operation="mc">MC</button>
+      <button class="memory" data-operation="mr">MR</button>
+      <button class="memory" data-operation="m-plus">M+</button>
+      <button class="memory" data-operation="m-minus">M-</button>
+
+      <!-- الصف الخامس -->
+      <button class="operation" data-operation="(">(</button>
+      <button class="operation" data-operation=")">)</button>
+      <button class="operation" data-operation=",">,</button>
+      <button class="operation" data-operation="÷">÷</button>
+      <button data-number="7">7</button>
+      <button data-number="8">8</button>
+      <button data-number="9">9</button>
+      <button class="operation" data-operation="×">×</button>
+
+      <!-- الصف السادس -->
+      <button class="scientific" data-operation="deg">DEG</button>
+      <button class="scientific" data-operation="hyp">HYP</button>
+      <button class="scientific" data-operation="rec">Rec(</button>
+      <button class="scientific" data-operation="pol">Pol(</button>
+      <button data-number="4">4</button>
+      <button data-number="5">5</button>
+      <button data-number="6">6</button>
+      <button class="operation" data-operation="-">−</button>
+
+      <!-- الصف السابع -->
+      <button class="scientific" data-operation="sd">SD</button>
+      <button class="scientific" data-operation="reg">REG</button>
+      <button class="scientific" data-operation="solve">SOLVE</button>
+      <button class="scientific" data-operation="dt">d/dx</button>
+      <button data-number="1">1</button>
+      <button data-number="2">2</button>
+      <button data-number="3">3</button>
+      <button class="operation" data-operation="+">+</button>
+
+      <!-- الصف الثامن -->
+      <button class="scientific" data-operation="rcl">RCL</button>
+      <button class="scientific" data-operation="eng">ENG</button>
+      <button class="scientific" data-operation="complex">a+bi</button>
+      <button class="scientific" data-operation="matrix">MATRIX</button>
+      <button data-number="0" class="zero">0</button>
+      <button data-number=".">.</button>
+      <button class="equals" data-operation="=">=</button>
+    </div>
+  </div>
+
+  <script>
+    class ScientificCalculator {
+      constructor() {
+        this.previousOperandElement = document.querySelector('.previous-operand');
+        this.currentOperandElement = document.querySelector('.current-operand');
+        this.errorElement = document.querySelector('.error');
+        this.shiftMode = false;
+        this.degMode = true; // وضع الدرجات (بدلاً من الراديان)
+        this.memory = 0;
+        this.clear();
+        this.setupEventListeners();
+        this.updateDisplay();
+      }
+
+      clear() {
+        this.currentOperand = '0';
+        this.previousOperand = '';
+        this.operation = undefined;
+        this.error = '';
+        this.waitingForOperand = false;
+      }
+
+      delete() {
+        if (this.currentOperand.length === 1) {
+          this.currentOperand = '0';
+        } else {
+          this.currentOperand = this.currentOperand.slice(0, -1);
+        }
+      }
+
+      appendNumber(number) {
+        if (this.waitingForOperand) {
+          this.currentOperand = number;
+          this.waitingForOperand = false;
+        } else {
+          if (number === '.' && this.currentOperand.includes('.')) return;
+
+          if (this.currentOperand === '0' && number !== '.') {
+            this.currentOperand = number;
+          } else {
+            this.currentOperand += number;
+          }
+        }
+      }
+
+      chooseOperation(operation) {
+        if (this.currentOperand === '') return;
+
+        if (this.previousOperand !== '') {
+          this.compute();
+        }
+
+        this.operation = operation;
+        this.previousOperand = this.currentOperand;
+        this.currentOperand = '';
+        this.waitingForOperand = false;
+      }
+
+      compute() {
+        let computation;
+        const prev = parseFloat(this.previousOperand);
+        const current = parseFloat(this.currentOperand);
+
+        if (isNaN(prev) || isNaN(current)) return;
+
+        try {
+          switch (this.operation) {
+            case '+':
+              computation = prev + current;
+              break;
+            case '-':
+              computation = prev - current;
+              break;
+            case '×':
+              computation = prev * current;
+              break;
+            case '÷':
+              if (current === 0) {
+                throw new Error('لا يمكن القسمة على صفر');
+              }
+              computation = prev / current;
+              break;
+            case '^':
+              computation = Math.pow(prev, current);
+              break;
+            case 'mod':
+              computation = prev % current;
+              break;
+            default:
+              return;
+          }
+
+          this.currentOperand = computation.toString();
+          this.operation = undefined;
+          this.previousOperand = '';
+          this.error = '';
+        } catch (err) {
+          this.error = err.message;
+        }
+      }
+
+      scientificOperation(operation) {
+        const current = parseFloat(this.currentOperand);
+
+        if (isNaN(current)) return;
+
+        try {
+          let result;
+          switch (operation) {
+            case 'sqrt':
+              if (current < 0) {
+                throw new Error('لا يمكن حساب الجذر التربيعي لعدد سالب');
+              }
+              result = Math.sqrt(current);
+              break;
+            case 'cbrt':
+              result = Math.cbrt(current);
+              break;
+            case 'x-sq':
+              result = Math.pow(current, 2);
+              break;
+            case 'x-cube':
+              result = Math.pow(current, 3);
+              break;
+            case 'sin':
+              result = this.degMode ? Math.sin(current * Math.PI / 180) : Math.sin(current);
+              break;
+            case 'cos':
+              result = this.degMode ? Math.cos(current * Math.PI / 180) : Math.cos(current);
+              break;
+            case 'tan':
+              if (this.degMode && Math.abs(current % 180) === 90) {
+                throw new Error('ظل الزاوية غير معرف لهذه القيمة');
+              }
+              result = this.degMode ? Math.tan(current * Math.PI / 180) : Math.tan(current);
+              break;
+            case 'log':
+              if (current <= 0) {
+                throw new Error('اللوغاريتم غير معرف للأعداد غير الموجبة');
+              }
+              result = Math.log10(current);
+              break;
+            case 'ln':
+              if (current <= 0) {
+                throw new Error('اللوغاريتم الطبيعي غير معرف للأعداد غير الموجبة');
+              }
+              result = Math.log(current);
+              break;
+            case 'e-pow':
+              result = Math.exp(current);
+              break;
+            case '10-pow':
+              result = Math.pow(10, current);
+              break;
+            case 'fact':
+              if (current < 0 || !Number.isInteger(current)) {
+                throw new Error('المعامل غير معرف للأعداد السالبة أو غير الصحيحة');
+              }
+              result = this.factorial(current);
+              break;
+            case 'pi':
+              result = Math.PI;
+              break;
+            case 'e':
+              result = Math.E;
+              break;
+            case 'abs':
+              result = Math.abs(current);
+              break;
+            case 'percent':
+              result = current / 100;
+              break;
+            default:
+              return;
+          }
+
+          this.currentOperand = result.toString();
+          this.error = '';
+        } catch (err) {
+          this.error = err.message;
+        }
+      }
+
+      factorial(n) {
+        if (n === 0 || n === 1) return 1;
+        let result = 1;
+        for (let i = 2; i <= n; i++) {
+          result *= i;
+        }
+        return result;
+      }
+
+      memoryOperation(operation) {
+        const current = parseFloat(this.currentOperand);
+
+        if (isNaN(current) && operation !== 'mr' && operation !== 'mc') return;
+
+        switch (operation) {
+          case 'm-plus':
+            this.memory += current;
+            break;
+          case 'm-minus':
+            this.memory -= current;
+            break;
+          case 'mr':
+            this.currentOperand = this.memory.toString();
+            break;
+          case 'mc':
+            this.memory = 0;
+            break;
+        }
+      }
+
+      toggleShift() {
+        this.shiftMode = !this.shiftMode;
+        document.getElementById('shift-mode').classList.toggle('active', this.shiftMode);
+      }
+
+      toggleDegMode() {
+        this.degMode = !this.degMode;
+        document.getElementById('deg-mode').classList.toggle('active', this.degMode);
+      }
+
+      updateDisplay() {
+        this.currentOperandElement.innerText = this.currentOperand;
+
+        if (this.operation != null) {
+          this.previousOperandElement.innerText =
+            `${this.previousOperand} ${this.operation}`;
+        } else {
+          this.previousOperandElement.innerText = this.previousOperand;
+        }
+
+        this.errorElement.innerText = this.error;
+      }
+
+      setupEventListeners() {
+        // الأرقام
+        document.querySelectorAll('[data-number]').forEach(button => {
+          button.addEventListener('click', () => {
+            this.appendNumber(button.innerText);
+            this.updateDisplay();
+          });
+        });
+
+        // العمليات الأساسية
+        document.querySelectorAll('[data-operation]').forEach(button => {
+          button.addEventListener('click', () => {
+            const operation = button.getAttribute('data-operation');
+
+            if (operation === '=') {
+              this.compute();
+            } else if (operation === 'ac') {
+              this.clear();
+            } else if (operation === 'del') {
+              this.delete();
+            } else if (operation === 'shift') {
+              this.toggleShift();
+            } else if (operation === 'deg') {
+              this.toggleDegMode();
+            } else if (['mc', 'mr', 'm-plus', 'm-minus'].includes(operation)) {
+              this.memoryOperation(operation);
+            } else if (['+', '-', '×', '÷', '^', 'mod'].includes(operation)) {
+              this.chooseOperation(operation);
+            } else {
+              this.scientificOperation(operation);
+            }
+
+            this.updateDisplay();
+          });
+        });
+
+        // دعم لوحة المفاتيح
+        document.addEventListener('keydown', event => {
+          if (event.key >= '0' && event.key <= '9') {
+            this.appendNumber(event.key);
+          } else if (event.key === '.') {
+            this.appendNumber('.');
+          } else if (event.key === '+' || event.key === '-') {
+            this.chooseOperation(event.key);
+          } else if (event.key === '*' || event.key === 'x') {
+            this.chooseOperation('×');
+          } else if (event.key === '/') {
+            this.chooseOperation('÷');
+          } else if (event.key === 'Enter' || event.key === '=') {
+            this.compute();
+          } else if (event.key === 'Backspace') {
+            this.delete();
+          } else if (event.key === 'Escape') {
+            this.clear();
+          }
+
+          this.updateDisplay();
+          event.preventDefault();
+        });
+      }
+    }
+
+    // تهيئة الآلة الحاسبة
+    const calculator = new ScientificCalculator();
+  </script>
+</body>
+
+</html>
